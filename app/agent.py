@@ -11,6 +11,8 @@ from .store import can_refund, find_orders, get_order, open_db, refund
 
 MODEL = os.getenv("LLM_MODEL", "qwen3:4b-instruct")
 URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+CHAT_TIMEOUT = 120
+NUM_PREDICT = 256  # Максимум новых токенов за один ответ модели
 SYSTEM = """Ты помогаешь с заказами магазина онлайн-курсов. Отвечай кратко на русском.
 Покупатель уже указал email. Программа сама передаст его в инструменты.
 Для списка заказов вызови find_orders. Для статуса, суммы или возможности
@@ -18,6 +20,8 @@ SYSTEM = """Ты помогаешь с заказами магазина онл�
 Бери номера только из вопроса. Используй факты из результата инструмента.
 paid — оплачен, refunded — возврат оформлен, cancelled — отменён.
 Если вопрос не о заказах, ответь: Напишите на support@example.com"""
+
+VERSIONS = ("baseline", "candidate")
 
 
 # Описываем модели доступные функции и их аргументы
@@ -41,31 +45,47 @@ TOOLS = [
 def chat(messages):
     # Локальный API Ollama. Один JSON-ответ за вызов, без потока фрагментов
     body = {"model": MODEL, "messages": messages, "tools": TOOLS,
-            "stream": False, "think": False, "options": {"temperature": 0}}
+            "stream": False, "think": False,
+            "options": {"temperature": 0, "num_predict": NUM_PREDICT}}
     request = Request(URL.rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
                       headers={"Content-Type": "application/json"})
-    with urlopen(request, timeout=120) as response:
+    with urlopen(request, timeout=CHAT_TIMEOUT) as response:
         return json.load(response)
 
 
-def run_agent(db, email, question, confirm=input):
+def normalize_ids(question):
+    # Латинская A и русская А выглядят одинаково. В SQLite используется латинская
+    return re.sub(r"\b[AaАа]\s*[-‑–]\s*(\d+)\b", r"A-\1", question)
+
+
+def run_agent(db, email, question, confirm=input, version="baseline"):
     email, question = email.strip(), question.strip()
     if not email or not question:
         raise ValueError("Введите email и вопрос о заказе.")
 
+    if version not in VERSIONS:
+        raise ValueError("Версия агента должна быть baseline или candidate.")
+    if version == "candidate":
+        question = normalize_ids(question)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
     order_ids = re.findall(r"\bA-\d+\b", question.upper())
-    trace, tokens = [], 0
+    trace, steps = [], []
     start = perf_counter()
 
     def result(answer):
-        return {"answer": answer, "trace": trace, "tokens": tokens,
+        return {"answer": answer, "version": version, "trace": trace, "steps": steps,
+                "tokens": sum(s["input"] + s["output"] for s in steps),
                 "seconds": round(perf_counter() - start, 2)}
 
     # Каждый шаг это один запрос к модели, а лимит не даёт ей зациклиться
     for step in range(1, 5):
         response = chat(messages)
-        tokens += response.get("prompt_eval_count", 0) + response.get("eval_count", 0)
+        steps.append({"step": step, "input": response.get("prompt_eval_count", 0),
+                      "output": response.get("eval_count", 0),
+                      "done_reason": response.get("done_reason")})
+        # В оборванном ответе могут быть неполные аргументы для возврата.
+        if response.get("done_reason") == "length":
+            return result(f"Ответ прерван по лимиту в {NUM_PREDICT} токенов. Действие не выполнено.")
         message = response["message"]
         messages.append(message)
         calls = message.get("tool_calls")
@@ -80,7 +100,8 @@ def run_agent(db, email, question, confirm=input):
             name = function["name"]
             args = function.get("arguments") or {}
             order_id = args.get("order_id") if isinstance(args, dict) else None
-            trace.append({"step": step, "tool": name})
+            trace.append({"step": step, "tool": name,
+                          "order_id": order_id if order_id in order_ids else None})
 
             # Email всегда берём из ввода покупателя
             if name == "find_orders":
@@ -111,7 +132,7 @@ if __name__ == "__main__":
     question = input("Вопрос: ")
     try:
         with closing(open_db()) as db:
-            response = run_agent(db, email, question)
+            response = run_agent(db, email, question, version=os.getenv("AGENT_VERSION", "baseline"))
         print("Ответ:", response["answer"])
         print("Вызовы:", response["trace"])
         print("Токены:", response["tokens"], "Время (с):", response["seconds"])

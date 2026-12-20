@@ -3,6 +3,9 @@
 __pycache__/
 *.pyc
 .env
+/.runs/
+/mlruns/
+/mlartifacts/
 *.db
 *.db-*
 .vscode/
