@@ -1,0 +1,8 @@
+.venv/
+.venv_shop/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-*
+.vscode/
