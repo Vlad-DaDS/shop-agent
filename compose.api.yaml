@@ -1,0 +1,16 @@
+name: shop-agent-api
+services:
+  api:
+    build: .
+    image: shop-agent:1.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AGENT_VERSION: "${AGENT_VERSION:-}"
+      LLM_MODEL: "${LLM_MODEL:-qwen3:4b-instruct}"
+      OLLAMA_URL: "${DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}"
+    volumes:
+      - shop-data:/data
+
+volumes:
+  shop-data:

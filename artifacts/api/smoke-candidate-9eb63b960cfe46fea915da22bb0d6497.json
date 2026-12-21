@@ -1,0 +1,25 @@
+{
+  "health": {
+    "status": "ok"
+  },
+  "version": {
+    "version": "candidate",
+    "model": "qwen3:4b-instruct",
+    "run_id": "834378da4db046288a49f506a1bbcee8",
+    "prompt_uri": "prompts:/shop-agent/1",
+    "prompt_sha256": "7aa0b592f9017540708208d659e1b29e3384a18732c84624f7a263efb5c2d38c",
+    "eval_commit": "9332200912f58ed19ad0ffc1fa7c582a82098766",
+    "airflow_run_id": "manual__2026-12-21T11:06:12.115360+00:00"
+  },
+  "case_id": "01",
+  "response": {
+    "answer": "Статус: оплачен, сумма: 7920 рублей. Возврат возможен.",
+    "version": "candidate",
+    "request_id": "9eb63b960cfe46fea915da22bb0d6497",
+    "confirmation_id": null
+  },
+  "invalid": {
+    "status": 422,
+    "request_id": "ffe088643d1244fdaf1604b4fb4f5447"
+  }
+}

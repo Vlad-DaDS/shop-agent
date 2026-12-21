@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!requirements-api.txt
+!app/*.py
+!pipeline/*.py
+!shop/shop.sql
+!eval/cases.jsonl
+!artifacts/mlflow/comparison.json
+!artifacts/mlflow/baseline.jsonl
+!artifacts/mlflow/candidate.jsonl
+!artifacts/airflow/manual__*
+artifacts/airflow/*/*
+!artifacts/airflow/*/states.json
+!artifacts/airflow/*/release.json
