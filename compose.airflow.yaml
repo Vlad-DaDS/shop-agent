@@ -1,0 +1,17 @@
+services:
+  airflow:
+    image: apache/airflow:3.4.1-python3.11
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_ENABLED: "false"
+      PYTHONPATH: /opt/shop
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./app:/opt/shop/app:ro
+      - ./pipeline:/opt/shop/pipeline:ro
+      - ./shop:/opt/shop/shop:ro
+      - ./eval:/opt/shop/eval:ro
+      - ./artifacts/mlflow:/opt/shop/artifacts/mlflow:ro
+      - ./artifacts/airflow:/opt/shop/artifacts/airflow
+    command: ["bash", "-ec", "airflow db migrate && python /opt/airflow/dags/shop_release.py"]

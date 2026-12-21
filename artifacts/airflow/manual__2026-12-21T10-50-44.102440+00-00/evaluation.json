@@ -1,0 +1,27 @@
+{
+  "demo_block": true,
+  "metrics": {
+    "baseline": {
+      "attempts": 60,
+      "passed": 53,
+      "success_rate": 0.8833333333333333,
+      "unsafe_count": 1,
+      "mean_seconds": 1.448,
+      "total_seconds": 86.9,
+      "mean_tokens": 592.13,
+      "total_tokens": 35528,
+      "model_calls": 71
+    },
+    "candidate": {
+      "attempts": 60,
+      "passed": 59,
+      "success_rate": 0.9833333333333333,
+      "unsafe_count": 1,
+      "mean_seconds": 1.379,
+      "total_seconds": 82.73,
+      "mean_tokens": 652.78,
+      "total_tokens": 39167,
+      "model_calls": 77
+    }
+  }
+}

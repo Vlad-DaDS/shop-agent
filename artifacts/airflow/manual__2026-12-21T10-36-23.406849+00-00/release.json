@@ -1,0 +1,10 @@
+{
+  "version": "candidate",
+  "run_id": "834378da4db046288a49f506a1bbcee8",
+  "prompt_uri": "prompts:/shop-agent/1",
+  "model": "qwen3:4b-instruct",
+  "git_commit": "9332200912f58ed19ad0ffc1fa7c582a82098766",
+  "eval_sha256": "e0ed411e4ead580511dd2c82c9d2e9e874f80246588db456b5cf513add7cf026",
+  "success_rate": 1,
+  "airflow_run_id": "manual__2026-12-21T10:36:23.406849+00:00"
+}
